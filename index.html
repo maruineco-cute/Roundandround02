@@ -378,6 +378,26 @@ body{margin:0;background:var(--bg);overflow:hidden}
 .stage.editing .tools .pcol .pgrp .pn{min-width:max(22px,4.6cqmin)}
 .stage.editing .tools .pcol .pgrp b{padding:0 .1em}
 
+/* V37: 背景・手前の「×」とボーダー色が出ても、右端の EDIT/DONE が隠れないよう詰める */
+.editbar{gap:max(3px,.8cqmin);padding:0 max(6px,1.6cqmin)}
+.editbar .eg{gap:max(4px,1cqmin)}
+.editbar .cbtn{padding:max(5px,1cqmin) max(6px,1.5cqmin)}
+.editbar .x{padding:max(5px,1cqmin) max(4px,1cqmin);min-width:0}
+.editbar .pill{gap:2px}
+.editbar .sw i{width:max(20px,3.8cqmin);height:max(20px,3.8cqmin)}
+.editbar .sw b{font-size:max(9.5px,2.2cqmin);letter-spacing:-.02em;white-space:nowrap}
+.editbar .sw{padding:0 1px}
+
+.stage.eb2{--eh:max(78px,13.2cqmin)}
+.stage.eb2 .editbar{flex-wrap:wrap;align-content:center;row-gap:3px;padding-top:2px;padding-bottom:2px}
+.stage.eb2 .editbar .eg:last-child{margin-left:auto}
+
+/* V38: ボーダー色は編集を開いた時だけ。色の丸の間もぎゅっと詰める */
+.stage:not(.editing) #swT{display:none!important}
+.editbar .eg{gap:max(2px,.6cqmin)}
+.editbar .sw{min-width:0;padding:0}
+.editbar .sw b{font-size:max(9px,2.1cqmin);letter-spacing:-.04em}
+
 </style>
 
 
@@ -676,6 +696,18 @@ body{margin:0;background:var(--bg);overflow:hidden}
     var w=document.createElement('div');w.className='pcol';
     var t=document.querySelector('.tools'),a=$('playBtn'),g=document.querySelector('.pgrp');
     a.parentNode.insertBefore(w,a);w.appendChild(a);w.appendChild(g);
+  })();
+  (function(){
+    var eb=$('editbar');
+    function fit(){
+      stage.classList.remove('eb2');
+      if(eb.scrollWidth>eb.clientWidth+1)stage.classList.add('eb2');
+    }
+    window.addEventListener('resize',fit);
+    if(window.ResizeObserver)new ResizeObserver(fit).observe(stage);
+    new MutationObserver(fit).observe(eb,{subtree:true,attributes:true,childList:true,attributeFilter:['hidden','class','style']});
+    $('editBtn').addEventListener('click',function(){setTimeout(fit,0)});
+    setTimeout(fit,0);
   })();
   $('shapeBtn').addEventListener('click',function(){prClose();if(typeof palClose==='function')palClose();if(shEl.hidden){shEl.hidden=false;shMark()}else shClose()});
   shEl.addEventListener('click',function(e){
